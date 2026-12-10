@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block titulo %}Jogadores — Mundial 2026{% endblock %}
+
+{% block conteudo %}
+<section class="card">
+    <h2>Adicionar Novo Jogador</h2>
+    <form action="/jogadores/adicionar" method="post" class="grid-form">
+        <input type="number" name="num_serie" placeholder="Nº Série (ex: 1012)" required>
+        <input type="text" name="nome" placeholder="Nome completo" required>
+        <input type="date" name="data_nascimento" required>
+        <input type="text" name="nacionalidade" placeholder="Nacionalidade" required>
+
+        <select name="fk_comitiva_id" required>
+            <option value="">-- Comitiva --</option>
+            {% for c in comitivas %}
+            <option value="{{ c.COMITIVA_ID }}">{{ c.SIGLA }} - {{ c.FEDERACAO }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="fk_selecao_id" required>
+            <option value="">-- Seleção --</option>
+            {% for s in selecoes %}
+            <option value="{{ s.SELECAO_ID }}">{{ s.NOME }}</option>
+            {% endfor %}
+        </select>
+
+        <input type="number" name="num_camisola" placeholder="Camisola" min="1" max="99" required>
+        <select name="posicao" required>
+            <option value="Guarda-redes">Guarda-redes</option>
+            <option value="Defesa">Defesa</option>
+            <option value="Médio">Médio</option>
+            <option value="Avançado">Avançado</option>
+        </select>
+        <input type="text" name="clube" placeholder="Clube" required>
+        <input type="number" name="internacionalizacoes" placeholder="Internacionalizações" value="0" min="0">
+        <select name="estado" required>
+            <option value="Convocado">Convocado</option>
+            <option value="Lesionado">Lesionado</option>
+            <option value="Castigado">Castigado</option>
+            <option value="Dispensado">Dispensado</option>
+        </select>
+        <input type="number" name="golos_marcados" placeholder="Golos" value="0" min="0">
+
+        <button type="submit">Inserir Jogador</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2>Lista de Jogadores ({{ jogadores|length }})</h2>
+    <div class="tabela-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Série</th>
+                    <th>Nº</th>
+                    <th>Nome</th>
+                    <th>Seleção</th>
+                    <th>Posição</th>
+                    <th>Clube</th>
+                    <th>Estado / Golos</th>
+                    <th>Eliminar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for j in jogadores %}
+                <tr>
+                    <td>{{ j.NUM_SERIE }}</td>
+                    <td><strong>#{{ j.NUM_CAMISOLA }}</strong></td>
+                    <td>{{ j.NOME }}</td>
+                    <td>{{ j.SELECAO }}</td>
+                    <td>{{ j.POSICAO }}</td>
+                    <td>{{ j.CLUBE }}</td>
+                    <td>
+                        <form action="/jogadores/atualizar/{{ j.NUM_SERIE }}" method="post" class="inline-form">
+                            <select name="estado">
+                                {% for est in ['Convocado', 'Lesionado', 'Castigado', 'Dispensado'] %}
+                                <option value="{{ est }}" {% if j.ESTADO == est %}selected{% endif %}>{{ est }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="number" name="golos_marcados" value="{{ j.GOLOS_MARCADOS }}" min="0" style="width: 65px;">
+                            <button type="submit" class="btn-sm">Guardar</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form action="/jogadores/eliminar/{{ j.NUM_SERIE }}" method="post">
+                            <button type="submit" class="btn-perigo">X</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
