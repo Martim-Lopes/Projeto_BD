@@ -6,18 +6,14 @@
     <title>Mundial 2026</title>
 </head>
 <body>
-    <!-- Barra de navegação: cada href corresponde a uma rota @app.get(...) no main.py -->
-    <nav>
-        <a href="/inicio">Início</a>
-        <a href="/selecoes">Seleções</a>
-        <a href="/jogadores">Jogadores</a>
-        <a href="/jogos">Jogos</a>
-    </nav>
-
     <div>
         <h1>Bem-vindo ao Mundial 2026</h1>
         <p>Explore as seleções, jogadores e jogos do campeonato!</p>
-
+        <a href="/addJogador">Adicionar Jogador</a>
+        <form action="/jogadores/search" method="get">
+            <input type="text" name="search" placeholder="Pesquisar jogador">
+            <button type="submit">Pesquisar</button>
+        </form>
         <section>
             <h2>Lista de Jogadores</h2>
             <div>
@@ -32,9 +28,11 @@
                     <tbody>
                         {% for i in inicio %}
                         <tr>
+                            <td>{{ i.NUM_SERIE }}</td>
                             <td>{{ i.NUM_CAMISOLA }}</td>
                             <td>{{ i.CLUBE }}</td>
                             <td>{{ i.POSICAO }}</td>
+                            </form></td>
                         </tr>
                         {% endfor %}
                     </tbody>

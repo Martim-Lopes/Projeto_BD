@@ -1,5 +1,5 @@
 import mysql.connector
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
@@ -27,12 +27,13 @@ def raiz():
 # Rota que corresponde ao link <a href="/inicio">
 @app.get("/inicio", response_class=HTMLResponse)
 def pagina_inicio(request: Request):
+
     # 1. Ligar à base de dados
     conn = mysql.connector.connect(**DB_CONFIG)
     cursor = conn.cursor(dictionary=True)
 
     # 2. Pedir os dados ao MySQL
-    cursor.execute("SELECT NUM_CAMISOLA, CLUBE, POSICAO FROM jogador")
+    cursor.execute("SELECT * FROM jogador order by NUM_SERIE asc")
     dados = cursor.fetchall()
 
     # 3. Fechar a ligação
@@ -45,3 +46,96 @@ def pagina_inicio(request: Request):
         name="inicio.html",
         context={"inicio": dados},
     )
+
+
+@app.post("/jogadores/add")
+def criar_jogador(
+    num_serie: int = Form(...),
+    nome: str = Form(...),
+    data_nascimento: str = Form(...),
+    nacionalidade: str = Form(...),
+    fk_comitiva_id: int = Form(...),
+    num_camisola: int = Form(...),
+    posicao: str = Form(...),
+    clube: str = Form(...),
+    internacionalizacoes: int = Form(...),
+    estado: str = Form(...),
+    golos_marcados: int = Form(...),
+    fk_selecao_id: int = Form(...),
+):
+    conn = mysql.connector.connect(**DB_CONFIG)
+    cursor = conn.cursor()
+
+    # Passo A: Inserir na tabela pai (ELEMENTO)
+    cursor.execute(
+        """INSERT INTO elemento (NUM_SERIE, NOME, DATA_NASCIMENTO, NACIONALIDADE, FK_COMITIVA_ID)
+           VALUES (%s, %s, %s, %s, %s)""",
+        (num_serie, nome, data_nascimento, nacionalidade, fk_comitiva_id),
+    )
+
+    # Passo B: Inserir na tabela filha (JOGADOR) com os nomes exatos das colunas
+    cursor.execute(
+        """INSERT INTO jogador (NUM_SERIE, NUM_CAMISOLA, POSICAO, CLUBE, INTERNACIONALIZACOES, ESTADO, GOLOS_MARCADOS, FK_SELECAO_ID)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+        (num_serie, num_camisola, posicao, clube, internacionalizacoes, estado, golos_marcados, fk_selecao_id),
+    )
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return RedirectResponse(url="/inicio", status_code=303)
+
+
+@app.get("/addJogador", response_class=HTMLResponse)
+def pagina_add_jogador(request: Request):
+    conn = mysql.connector.connect(**DB_CONFIG)
+    cursor = conn.cursor(dictionary=True)
+
+    # Carrega as comitivas e seleções reais da BD para os menus <select>
+    cursor.execute("SELECT COMITIVA_ID, SIGLA, FEDERACAO FROM comitiva ORDER BY SIGLA ASC")
+    comitivas = cursor.fetchall()
+
+    cursor.execute("SELECT SELECAO_ID, NOME FROM selecao ORDER BY NOME ASC")
+    selecoes = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+    return templates.TemplateResponse(
+        request=request,
+        name="addJogador.html",
+        context={"comitivas": comitivas, "selecoes": selecoes},
+    )
+
+
+@app.get("/jogadores/search", response_class=HTMLResponse)
+def pesquisar_jogador(request: Request, search: str = ""):
+    conn = mysql.connector.connect(**DB_CONFIG)
+    cursor = conn.cursor(dictionary=True)
+
+    # O símbolo % antes e depois permite encontrar palavras a meio do texto
+    termo = f"%{search}%"
+    cursor.execute("""
+        SELECT j.*, e.NOME
+        FROM jogador j
+        JOIN elemento e ON j.NUM_SERIE = e.NUM_SERIE
+        WHERE e.NOME LIKE %s OR j.CLUBE LIKE %s OR j.POSICAO LIKE %s
+        ORDER BY j.NUM_SERIE ASC
+    """, (termo, termo, termo))
+    dados = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+    return templates.TemplateResponse(
+        request=request,
+        name="inicio.html",
+        context={"inicio": dados, "search": search},
+    )
+
+    
+
+
+
+    
+
+
+
