@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mundial 2026</title>
+</head>
+<body>
+    <!-- Barra de navegação: cada href corresponde a uma rota @app.get(...) no main.py -->
+    <nav>
+        <a href="/inicio">Início</a>
+        <a href="/selecoes">Seleções</a>
+        <a href="/jogadores">Jogadores</a>
+        <a href="/jogos">Jogos</a>
+    </nav>
+
+    <div>
+        <h1>Bem-vindo ao Mundial 2026</h1>
+        <p>Explore as seleções, jogadores e jogos do campeonato!</p>
+
+        <section>
+            <h2>Lista de Jogadores</h2>
+            <div>
+                <table border="2">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Clube</th>
+                            <th>Posição</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in inicio %}
+                        <tr>
+                            <td>{{ i.NUM_CAMISOLA }}</td>
+                            <td>{{ i.CLUBE }}</td>
+                            <td>{{ i.POSICAO }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
