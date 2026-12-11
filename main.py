@@ -2,8 +2,11 @@ import mysql.connector
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Indica ao FastAPI onde estão os ficheiros HTML
 templates = Jinja2Templates(directory="templates")
@@ -24,27 +27,32 @@ def raiz():
     return RedirectResponse(url="/inicio")
 
 
-# Rota que corresponde ao link <a href="/inicio">
 @app.get("/inicio", response_class=HTMLResponse)
 def pagina_inicio(request: Request):
-
-    # 1. Ligar à base de dados
     conn = mysql.connector.connect(**DB_CONFIG)
     cursor = conn.cursor(dictionary=True)
 
-    # 2. Pedir os dados ao MySQL
-    cursor.execute("SELECT * FROM jogador order by NUM_SERIE asc")
+    # O JOIN junta cada jogador ao seu registo correspondente na tabela elemento
+    cursor.execute("""
+        SELECT
+            j.*,
+            e.NOME,
+            e.DATA_NASCIMENTO,
+            e.NACIONALIDADE,
+            TIMESTAMPDIFF(YEAR, e.DATA_NASCIMENTO, CURDATE()) AS IDADE
+        FROM jogador j
+        JOIN elemento e ON j.NUM_SERIE = e.NUM_SERIE
+        ORDER BY j.NUM_SERIE ASC
+    """)
     dados = cursor.fetchall()
 
-    # 3. Fechar a ligação
     cursor.close()
     conn.close()
 
-    # 4. Enviar os dados para o ficheiro inicio.html com o nome "inicio"
     return templates.TemplateResponse(
         request=request,
         name="inicio.html",
-        context={"inicio": dados},
+        context={"inicio": dados, "search": ""},
     )
 
 
@@ -112,19 +120,24 @@ def pesquisar_jogador(request: Request, search: str = ""):
     conn = mysql.connector.connect(**DB_CONFIG)
     cursor = conn.cursor(dictionary=True)
 
-    # O símbolo % antes e depois permite encontrar palavras a meio do texto
-    termo = f"%{search}%"
+    termo = f"%{search}%)"
     cursor.execute("""
-        SELECT j.*, e.NOME
+        SELECT
+            j.*,
+            e.NOME,
+            e.DATA_NASCIMENTO,
+            e.NACIONALIDADE,
+            TIMESTAMPDIFF(YEAR, e.DATA_NASCIMENTO, CURDATE()) AS IDADE
         FROM jogador j
         JOIN elemento e ON j.NUM_SERIE = e.NUM_SERIE
-        WHERE e.NOME LIKE %s OR j.CLUBE LIKE %s OR j.POSICAO LIKE %s
+        WHERE e.NOME LIKE %s OR j.CLUBE LIKE %s OR j.POSICAO LIKE %s OR e.NACIONALIDADE LIKE %s
         ORDER BY j.NUM_SERIE ASC
-    """, (termo, termo, termo))
+    """, (termo, termo, termo, termo))
     dados = cursor.fetchall()
 
     cursor.close()
     conn.close()
+
     return templates.TemplateResponse(
         request=request,
         name="inicio.html",

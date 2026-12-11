@@ -6,9 +6,10 @@
     <title>Adicionar Jogador</title>
 </head>
 <body>
-    <p><a href="/inicio">Voltar ao Início</a></p>
+    <button><a href="/inicio">Voltar ao Início</a></button>
     <h1>Adicionar Jogador</h1>
-
+    <!--da para centrar usando o html e meter cor tambem-->>
+<div align="center" style="color: #0032e6;">
     <form action="/jogadores/add" method="post">
         <h3>1. Dados Gerais (Tabela Elemento)</h3>
         <label for="num_serie">Número de Série (PK):</label>
@@ -69,6 +70,8 @@
         <input type="number" id="golos_marcados" name="golos_marcados" value="0" min="0" required><br><br>
 
         <button type="submit">Adicionar Jogador</button>
+        <button type="reset">Apagar</button>
     </form>
+    </div>
 </body>
 </html>

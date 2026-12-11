@@ -4,23 +4,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mundial 2026</title>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <div>
-        <h1>Bem-vindo ao Mundial 2026</h1>
-        <p>Explore as seleções, jogadores e jogos do campeonato!</p>
-        <a href="/addJogador">Adicionar Jogador</a>
-        <form action="/jogadores/search" method="get">
-            <input type="text" name="search" placeholder="Pesquisar jogador">
-            <button type="submit">Pesquisar</button>
-        </form>
-        <section>
+    <!-- Fundo animado UnicornStudio -->
+    <div data-us-project="N9XzvQXu7fA5SY2ewADJ" class="fundo-animado"></div>
+
+    <div class="container">
+        <header class="card">
+            <h1>Bem-vindo ao Mundial 2026</h1>
+            <p class="subtitulo">Explore as seleções, jogadores e jogos do campeonato!</p>
+
+            <div class="barra-acoes">
+                <a href="/addJogador" class="btn">Adicionar Jogador</a>
+
+                <form action="/jogadores/search" method="get" class="inline-form">
+                    <input type="text" name="search" value="{{ search or '' }}" placeholder="Pesquisar jogador">
+                    <button type="submit">Pesquisar</button>
+                    {% if search %}
+                        <a href="/inicio" class="btn btn-secundario">Limpar</a>
+                    {% endif %}
+                </form>
+            </div>
+        </header>
+
+        <section class="card">
             <h2>Lista de Jogadores</h2>
-            <div>
-                <table border="2">
+            <div class="tabela-scroll">
+                <table>
                     <thead>
                         <tr>
-                            <th>Número</th>
+                            <th>Nº Série</th>
+                            <th>Nome</th>
+                            <th>Idade</th>
+                            <th>Nacionalidade</th>
+                            <th>Camisola</th>
                             <th>Clube</th>
                             <th>Posição</th>
                         </tr>
@@ -29,10 +47,17 @@
                         {% for i in inicio %}
                         <tr>
                             <td>{{ i.NUM_SERIE }}</td>
+                            <td>{{ i.NOME }}</td>
+                            <td>{{ i.IDADE }}</td>
+                            <td>{{ i.NACIONALIDADE }}</td>
                             <td>{{ i.NUM_CAMISOLA }}</td>
                             <td>{{ i.CLUBE }}</td>
                             <td>{{ i.POSICAO }}</td>
-                            </form></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <!-- o colspan é usado para juntar celulas da tabela, assim a mensagem aparece debaixo de todas as colunas -->
+                            <td colspan="7">Nenhum jogador encontrado.</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -40,5 +65,9 @@
             </div>
         </section>
     </div>
+
+    <script type="text/javascript">
+        !function(){if(!window.UnicornStudio){window.UnicornStudio={isInitialized:!1};var i=document.createElement("script");i.src="https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v1.4.30/dist/unicornStudio.umd.js",i.onload=function(){window.UnicornStudio.isInitialized||(UnicornStudio.init(),window.UnicornStudio.isInitialized=!0)},(document.head || document.body).appendChild(i)}}();
+    </script>
 </body>
 </html>
