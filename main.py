@@ -24,7 +24,15 @@ DB_CONFIG = {
 # ao abrir http://127.0.0.1:8000/ redireciona automaticamente para /inicio
 @app.get("/")
 def raiz():
-    return RedirectResponse(url="/inicio")
+    return RedirectResponse(url="/menu", status_code=303)
+
+
+@app.get("/menu", response_class=HTMLResponse)
+def pagina_menu(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="menu.html"
+    )
 
 
 @app.get("/inicio", response_class=HTMLResponse)
@@ -120,7 +128,7 @@ def pesquisar_jogador(request: Request, search: str = ""):
     conn = mysql.connector.connect(**DB_CONFIG)
     cursor = conn.cursor(dictionary=True)
 
-    termo = f"%{search}%)"
+    termo = f"%{search}%"
     cursor.execute("""
         SELECT
             j.*,
@@ -143,6 +151,7 @@ def pesquisar_jogador(request: Request, search: str = ""):
         name="inicio.html",
         context={"inicio": dados, "search": search},
     )
+
 
     
 
