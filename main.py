@@ -180,6 +180,39 @@ def pagina_stadiumByContry(request: Request):
         context={"stadiumByCountry": dados},
     )
 
+@app.get("/jogos", response_class=HTMLResponse)
+def pagina_jogos(request: Request):
+    conn = mysql.connector.connect(**DB_CONFIG)
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT
+            j.NUM_JOGO,
+            j.DATA,
+            j.HORA,
+            j.FASE,
+            e.DENOMINACAO AS ESTADIO,
+            e.LOCALIDADE,
+            GROUP_CONCAT(s.NOME ORDER BY s.SELECAO_ID SEPARATOR ' vs ') AS CONFRONTO,
+            COALESCE(j.RESULTADO, 'Por disputar') AS RESULTADO
+        FROM jogo j
+        JOIN estadio e ON j.FK_ESTADIO_ID = e.ESTADIO_ID
+        JOIN jogo_selecao_disputa jsd ON j.NUM_JOGO = jsd.FK_JOGO_NUM_JOGO
+        JOIN selecao s ON jsd.FK_SELECAO_ID = s.SELECAO_ID
+        GROUP BY j.NUM_JOGO, j.DATA, j.HORA, j.FASE, e.DENOMINACAO, e.LOCALIDADE, j.RESULTADO
+        ORDER BY j.DATA ASC, j.HORA ASC
+    """)
+    dados = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return templates.TemplateResponse(
+        request=request,
+        name="jogos.html",
+        context={"jogos": dados},
+    )
+
 
 
 
