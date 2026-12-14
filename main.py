@@ -158,7 +158,9 @@ def pagina_stadiumByContry(request: Request):
         context={"stadiumByCountry": dados},
     )
 
-
+@app.get("/consulta", response_class=HTMLResponse)
+def portal_consulta(request: Request):
+    return templates.TemplateResponse(request=request, name="consulta.html", context={})
 
 
 
