@@ -131,11 +131,40 @@ def pesquisar_jogador(request: Request, search: str = ""):
         context={"inicio": dados, "search": search},
     )
 
-    
+@app.get("/stadiumByCountry", response_class=HTMLResponse)
+def pagina_stadiumByContry(request: Request):
+
+    # 1. Ligar à base de dados
+    conn = mysql.connector.connect(**DB_CONFIG)
+    cursor = conn.cursor(dictionary=True)
+
+    # 2. Pedir os dados ao MySQL
+    cursor.execute("""SELECT p.NOME_PAIS, COUNT(e.FK_PAIS_ID) AS estadios
+    FROM pais p
+    INNER JOIN estadio e
+    ON p.PAIS_ID = e.FK_PAIS_ID
+    GROUP BY p.NOME_PAIS, p.PAIS_ID
+    ORDER BY estadios DESC, p.NOME_PAIS""")
+    dados = cursor.fetchall()
+
+    # 3. Fechar a ligação
+    cursor.close()
+    conn.close()
+
+    # 4. Enviar os dados para o ficheiro inicio.html com o nome "inicio"
+    return templates.TemplateResponse(
+        request=request,
+        name="stadiumByCountry.html",
+        context={"stadiumByCountry": dados},
+    )
 
 
 
-    
+
+
+
+
+
 
 
 

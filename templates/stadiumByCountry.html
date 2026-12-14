@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Mundial 2026</title>
+</head>
+
+<body>
+	<div>
+		<h1>Estádios por País</h1>
+		<p>Lista de países com o número de estádios disponíveis para o Mundial 2026.</p>
+		<a href="/inicio">Voltar</a>
+		<table border="2" style="color: #df2525;">
+			<thead style="color: rgb(202, 195, 55);">
+				<tr>
+					<th>País</th>
+					<th>Número de Estádios</th>
+				</tr>
+
+			</thead>
+			<tbody>
+				{% for i in stadiumByCountry %}
+				<tr>
+					<td>{{ i.NOME_PAIS }}</td>
+					<td>{{ i.estadios }}</td>
+				</tr>
+				{% endfor %}
+		</table>
+</body>
+
+</html>
