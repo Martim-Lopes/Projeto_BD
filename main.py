@@ -214,6 +214,9 @@ def pagina_jogos(request: Request):
     )
 
 
+@app.get("/consulta", response_class=HTMLResponse)
+def portal_consulta(request: Request):
+    return templates.TemplateResponse(request=request, name="consulta.html", context={})
 
 
 
