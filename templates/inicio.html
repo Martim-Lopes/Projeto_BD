@@ -4,47 +4,35 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Mundial 2026</title>
+	<title>Portal de Consulta do Mundial</title>
+	<link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
-	<div>
-		<h1>Bem-vindo ao Mundial 2026</h1>
-		<p>Explore as seleções, jogadores e jogos do campeonato!</p>
-		<a href="/addJogador">Adicionar Jogador</a>
-		<a href="/consulta">Portal de Consulta</a>
-		<a href="/stadiumByCountry">Estádios por País</a>
-		<form action="/jogadores/search" method="get">
-			<input type="text" name="search" placeholder="Pesquisar jogador">
-			<button type="submit">Pesquisar</button>
-		</form>
-		<section>
-			<h2>Lista de Jogadores</h2>
-			<div>
-				<table border="2">
-					<thead>
-						<tr>
-							<th>Número</th>
-							<th>Clube</th>
-							<th>Posição</th>
-						</tr>
-					</thead>
-					<tbody>
-						{% for i in inicio %}
-						<tr>
-							<td>{{ i.NUM_SERIE }}</td>
-							<td>{{ i.NUM_CAMISOLA }}</td>
-							<td>{{ i.CLUBE }}</td>
-							<td>{{ i.POSICAO }}</td>
-							</form>
-							</td>
-						</tr>
-						{% endfor %}
-					</tbody>
-				</table>
-			</div>
-		</section>
-	</div>
+	<header class="topo">
+		<a class="marca"href="/inicio">Mundial 2026</a>
+		<nav>
+			<a href="/consulta/selecoes">Seleções</a>
+			<a href="/jogos">Jogos</a>
+			<a href="/stadiumByCountry">Estádios</a>
+		</nav>
+	</header>
+
+	<main class="pagina">
+		<h1>Portal de Consulta</h1>
+		<p class="descricao">Escolha o que quer consultar.</p>
+
+		<div class="opcoes">
+			<a class="opcao" href="/consulta/selecoes">
+				<strong>Seleções e classificação</strong>
+				Pontos, vitórias, empates e derrotas de cada seleção.
+			</a>
+			<a class="opcao" href="/jogos">
+				<strong>Jogos</strong>
+				Datas, estádios, resultados e detalhes de cada jogo.
+			</a>
+		</div>
+	</main>
 </body>
 
 </html>

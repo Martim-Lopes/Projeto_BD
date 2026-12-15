@@ -24,7 +24,7 @@ DB_CONFIG = {
 # ao abrir http://127.0.0.1:8000/ redireciona automaticamente para /inicio
 @app.get("/")
 def raiz():
-    return RedirectResponse(url="/menu", status_code=303)
+    return RedirectResponse(url="/inicio", status_code=303)
 
 
 @app.get("/menu", response_class=HTMLResponse)
@@ -214,9 +214,9 @@ def pagina_jogos(request: Request):
     )
 
 
-@app.get("/consulta", response_class=HTMLResponse)
+@app.get("/incio", response_class=HTMLResponse)
 def portal_consulta(request: Request):
-    return templates.TemplateResponse(request=request, name="consulta.html", context={})
+    return templates.TemplateResponse(request=request, name="inicio.html", context={})
 
 @app.get("/consulta/selecoes", response_class=HTMLResponse)
 def consulta_selecoes(request: Request, grupo: str = "", nome: str = ""):
