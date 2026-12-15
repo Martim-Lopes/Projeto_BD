@@ -302,3 +302,8 @@ if __name__ == "__main__":
     import uvicorn
 
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
+
+
+@app.get("/admin", response_class=HTMLResponse)
+def portal_admin(request: Request):
+    return templates.TemplateResponse(request=request, name="admin.html", context={})
