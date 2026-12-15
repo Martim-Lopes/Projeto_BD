@@ -1,0 +1,93 @@
+
+<html lang="pt">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Administração — Estádios</title>
+	<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+	<header class="topo">
+		<a class="marca" href="/inicio">Mundial 2026</a>
+		<nav>
+			<a href="/admin">Administração</a>
+			<a href="/admin/estadios">Estádios</a>
+			<a href="/admin/jogos">Jogos</a>
+			<a href="/admin/resultado">Resultados</a>
+		</nav>
+	</header>
+
+	<main class="pagina">
+		<h1>Gerir Estádios</h1>
+		<p class="descricao">Adicione um estádio ou apague um existente.</p>
+
+		{% if erro %}
+		<p style="color: #b00020;">Não é possível apagar: o estádio tem jogos marcados.</p>
+		{% endif %}
+
+		<h2>Adicionar estádio</h2>
+		<form class="filtros" action="/admin/estadios/add" method="post">
+			<div>
+				<label for="denominacao">Nome</label>
+				<input type="text" id="denominacao" name="denominacao" maxlength="255" required>
+			</div>
+			<div>
+				<label for="localidade">Localidade</label>
+				<input type="text" id="localidade" name="localidade" maxlength="255" required>
+			</div>
+			<div>
+				<label for="lotacao">Lotação</label>
+				<input type="number" id="lotacao" name="lotacao" min="1" required>
+			</div>
+			<div>
+				<label for="fk_pais_id">País</label>
+				<select id="fk_pais_id" name="fk_pais_id" required>
+					<option value="">-- Escolha o país --</option>
+					{% for p in paises %}
+					<option value="{{ p.PAIS_ID }}">{{ p.NOME_PAIS }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<button type="submit">Adicionar</button>
+		</form>
+
+		<h2>Estádios registados</h2>
+		<div class="tabela-caixa">
+			<table>
+				<thead>
+					<tr>
+						<th>Nome</th>
+						<th>Localidade</th>
+						<th>País</th>
+						<th class="numero">Lotação</th>
+						<th>Ações</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for e in estadios %}
+					<tr>
+						<td>{{ e.DENOMINACAO }}</td>
+						<td>{{ e.LOCALIDADE }}</td>
+						<td>{{ e.NOME_PAIS }}</td>
+						<td class="numero">{{ e.LOTACAO }}</td>
+						<td>
+							<form action="/admin/estadios/{{ e.ESTADIO_ID }}/delete" method="post"
+								onsubmit="return confirm('Apagar este estádio?')">
+								<button type="submit">Apagar</button>
+							</form>
+						</td>
+					</tr>
+					{% else %}
+					<tr>
+						<td class="vazio" colspan="5">Nenhum estádio registado.</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</main>
+</body>
+
+</html>
