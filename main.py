@@ -27,13 +27,6 @@ def raiz():
     return RedirectResponse(url="/inicio", status_code=303)
 
 
-@app.get("/menu", response_class=HTMLResponse)
-def pagina_menu(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="menu.html"
-    )
-
 @app.get("/consulta", response_class=HTMLResponse)
 def pagina_consulta(request: Request):
     return templates.TemplateResponse(
@@ -221,10 +214,6 @@ def pagina_jogos(request: Request):
     )
 
 
-@app.get("/incio", response_class=HTMLResponse)
-def portal_consulta(request: Request):
-    return templates.TemplateResponse(request=request, name="inicio.html", context={})
-
 @app.get("/consulta/selecoes", response_class=HTMLResponse)
 def consulta_selecoes(request: Request, grupo: str = "", nome: str = ""):
     conn = mysql.connector.connect(**DB_CONFIG)
@@ -304,13 +293,6 @@ def detalhes_jogo(request: Request, num_jogo: int):
     )
 
 
-# Arranca o site ao carregar no botão de correr
-if __name__ == "__main__":
-    import uvicorn
-
-    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
-
-
 @app.get("/admin", response_class=HTMLResponse)
 def portal_admin(request: Request):
     return templates.TemplateResponse(request=request, name="admin.html", context={})
@@ -379,3 +361,10 @@ def apagar_estadio(estadio_id: int):
         cursor.close()
         conn.close()
     return RedirectResponse(url=url, status_code=303)
+
+
+# Arranca o site ao carregar no botão de correr
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
