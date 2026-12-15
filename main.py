@@ -34,6 +34,13 @@ def pagina_menu(request: Request):
         name="menu.html"
     )
 
+@app.get("/consulta", response_class=HTMLResponse)
+def pagina_consulta(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="consulta.html"
+    )
+
 
 @app.get("/inicio", response_class=HTMLResponse)
 def pagina_inicio(request: Request):
