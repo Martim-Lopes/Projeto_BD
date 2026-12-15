@@ -27,11 +27,11 @@ def raiz():
     return RedirectResponse(url="/inicio", status_code=303)
 
 
-@app.get("/menu", response_class=HTMLResponse)
-def pagina_menu(request: Request):
+@app.get("/consulta", response_class=HTMLResponse)
+def pagina_consulta(request: Request):
     return templates.TemplateResponse(
         request=request,
-        name="menu.html"
+        name="consulta.html"
     )
 
 
@@ -214,10 +214,6 @@ def pagina_jogos(request: Request):
     )
 
 
-@app.get("/incio", response_class=HTMLResponse)
-def portal_consulta(request: Request):
-    return templates.TemplateResponse(request=request, name="inicio.html", context={})
-
 @app.get("/consulta/selecoes", response_class=HTMLResponse)
 def consulta_selecoes(request: Request, grupo: str = "", nome: str = ""):
     conn = mysql.connector.connect(**DB_CONFIG)
@@ -295,6 +291,76 @@ def detalhes_jogo(request: Request, num_jogo: int):
         name="detalhesJogo.html",
         context={"jogo": jogo, "selecoes": selecoes, "convocados": convocados, "arbitros": arbitros},
     )
+
+
+@app.get("/admin", response_class=HTMLResponse)
+def portal_admin(request: Request):
+    return templates.TemplateResponse(request=request, name="admin.html", context={})
+
+
+# Mostra o formulário e a lista de estádios
+@app.get("/admin/estadios", response_class=HTMLResponse)
+def admin_estadios(request: Request, erro: str = ""):
+    conn = mysql.connector.connect(**DB_CONFIG)
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT e.ESTADIO_ID, e.DENOMINACAO, e.LOCALIDADE, e.LOTACAO, p.NOME_PAIS
+        FROM estadio e
+        JOIN pais p ON e.FK_PAIS_ID = p.PAIS_ID
+        ORDER BY e.DENOMINACAO
+    """)
+    estadios = cursor.fetchall()
+
+    cursor.execute("SELECT PAIS_ID, NOME_PAIS FROM pais ORDER BY NOME_PAIS")
+    paises = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return templates.TemplateResponse(
+        request=request,
+        name="adminEstadios.html",
+        context={"estadios": estadios, "paises": paises, "erro": erro},
+    )
+
+
+# Grava um estádio novo
+@app.post("/admin/estadios/add")
+def criar_estadio(
+    denominacao: str = Form(...),
+    localidade: str = Form(...),
+    lotacao: int = Form(...),
+    fk_pais_id: int = Form(...),
+):
+    conn = mysql.connector.connect(**DB_CONFIG)
+    cursor = conn.cursor()
+    cursor.execute(
+        """INSERT INTO estadio (DENOMINACAO, LOCALIDADE, LOTACAO, FK_PAIS_ID)
+           VALUES (%s, %s, %s, %s)""",
+        (denominacao, localidade, lotacao, fk_pais_id),
+    )
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return RedirectResponse(url="/admin/estadios", status_code=303)
+
+
+# Apaga um estádio, se não tiver jogos
+@app.post("/admin/estadios/{estadio_id}/delete")
+def apagar_estadio(estadio_id: int):
+    conn = mysql.connector.connect(**DB_CONFIG)
+    cursor = conn.cursor()
+    url = "/admin/estadios"
+    try:
+        cursor.execute("DELETE FROM estadio WHERE ESTADIO_ID = %s", (estadio_id,))
+        conn.commit()
+    except mysql.connector.IntegrityError:
+        url = "/admin/estadios?erro=1"
+    finally:
+        cursor.close()
+        conn.close()
+    return RedirectResponse(url=url, status_code=303)
 
 
 # Arranca o site ao carregar no botão de correr
