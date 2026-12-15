@@ -4,30 +4,49 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Mundial 2026</title>
+	<title>Estádios por País</title>
+	<link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
-	<div>
-		<h1>Estádios por País</h1>
-		<p>Lista de países com o número de estádios disponíveis para o Mundial 2026.</p>
-		<a href="/inicio">Voltar</a>
-		<table border="2" style="color: #df2525;">
-			<thead style="color: rgb(202, 195, 55);">
-				<tr>
-					<th>País</th>
-					<th>Número de Estádios</th>
-				</tr>
+	<header class="topo">
+		<a class="marca" href="/menu">Mundial 2026</a>
+		<nav>
+			<a href="/inicio">Jogadores</a>
+			<a href="/consulta">Consulta</a>
+			<a href="/consulta/selecoes">Seleções</a>
+			<a href="/jogos">Jogos</a>
+			<a href="/stadiumByCountry">Estádios</a>
+		</nav>
+	</header>
 
-			</thead>
-			<tbody>
-				{% for i in stadiumByCountry %}
-				<tr>
-					<td>{{ i.NOME_PAIS }}</td>
-					<td>{{ i.estadios }}</td>
-				</tr>
-				{% endfor %}
-		</table>
+	<main class="pagina">
+		<h1>Estádios por País</h1>
+		<p class="descricao">Número de estádios registados em cada país.</p>
+
+		<div class="tabela-caixa">
+			<table>
+				<thead>
+					<tr>
+						<th>País</th>
+						<th class="numero">Número de estádios</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for i in stadiumByCountry %}
+					<tr>
+						<td>{{ i.NOME_PAIS }}</td>
+						<td class="numero">{{ i.estadios }}</td>
+					</tr>
+					{% else %}
+					<tr>
+						<td class="vazio" colspan="2">Nenhum estádio registado.</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</main>
 </body>
 
 </html>

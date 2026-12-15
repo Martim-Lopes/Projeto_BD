@@ -218,11 +218,87 @@ def pagina_jogos(request: Request):
 def portal_consulta(request: Request):
     return templates.TemplateResponse(request=request, name="consulta.html", context={})
 
+@app.get("/consulta/selecoes", response_class=HTMLResponse)
+def consulta_selecoes(request: Request, grupo: str = "", nome: str = ""):
+    conn = mysql.connector.connect(**DB_CONFIG)
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT NOME, GRUPO, VITORIAS, EMPATES, DERROTAS, PONTOS
+        FROM selecao
+        WHERE (%s = '' OR GRUPO = %s) AND NOME LIKE %s
+        ORDER BY PONTOS DESC, NOME ASC
+    """, (grupo, grupo, f"%{nome}%"))
+    selecoes = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return templates.TemplateResponse(
+        request=request,
+        name="selecoes.html",
+        context={"selecoes": selecoes, "grupo": grupo, "nome": nome},
+    )
 
 
+@app.get("/jogos/{num_jogo}", response_class=HTMLResponse)
+def detalhes_jogo(request: Request, num_jogo: int):
+    conn = mysql.connector.connect(**DB_CONFIG)
+    cursor = conn.cursor(dictionary=True)
+
+    # O jogo e o estádio
+    cursor.execute("""
+        SELECT j.*, e.DENOMINACAO, e.LOCALIDADE, e.LOTACAO
+        FROM jogo j
+        JOIN estadio e ON j.FK_ESTADIO_ID = e.ESTADIO_ID
+        WHERE j.NUM_JOGO = %s
+    """, (num_jogo,))
+    jogo = cursor.fetchone()
+
+    # As duas seleções
+    cursor.execute("""
+        SELECT s.NOME
+        FROM jogo_selecao_disputa d
+        JOIN selecao s ON d.FK_SELECAO_ID = s.SELECAO_ID
+        WHERE d.FK_JOGO_NUM_JOGO = %s
+        ORDER BY s.SELECAO_ID
+    """, (num_jogo,))
+    selecoes = cursor.fetchall()
+
+    # Os jogadores convocados
+    cursor.execute("""
+        SELECT e.NOME, j.POSICAO, s.NOME AS SELECAO
+        FROM jogo_jogador_convocado c
+        JOIN jogador j ON c.FK_JOGADOR_NUM_SERIE = j.NUM_SERIE
+        JOIN elemento e ON j.NUM_SERIE = e.NUM_SERIE
+        JOIN selecao s ON j.FK_SELECAO_ID = s.SELECAO_ID
+        WHERE c.FK_JOGO_NUM_JOGO = %s
+        ORDER BY s.SELECAO_ID, e.NOME
+    """, (num_jogo,))
+    convocados = cursor.fetchall()
+
+    # Os árbitros
+    cursor.execute("""
+        SELECT e.NOME, a.TIPO
+        FROM jogo_arbitro_participa p
+        JOIN arbitro a ON p.FK_ARBITRO_NUM_SERIE = a.NUM_SERIE
+        JOIN elemento e ON a.NUM_SERIE = e.NUM_SERIE
+        WHERE p.FK_JOGO_NUM_JOGO = %s
+    """, (num_jogo,))
+    arbitros = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return templates.TemplateResponse(
+        request=request,
+        name="detalhesJogo.html",
+        context={"jogo": jogo, "selecoes": selecoes, "convocados": convocados, "arbitros": arbitros},
+    )
 
 
+# Arranca o site ao carregar no botão de correr
+if __name__ == "__main__":
+    import uvicorn
 
-
-
-
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)

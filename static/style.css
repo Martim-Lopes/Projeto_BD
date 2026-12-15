@@ -1,0 +1,268 @@
+
+
+/* ---------- Base: aplica-se à página toda ---------- */
+
+/* O asterisco significa "todos os elementos" */
+* {
+	box-sizing: border-box; /* a largura já inclui o padding e a borda */
+}
+
+body {
+	margin: 0; /* tira a margem que o browser põe à volta da página */
+	font-family: "Segoe UI", Arial, sans-serif; /* usa a primeira letra que existir no computador */
+	line-height: 1.5; /* altura das linhas: 1,5 vezes o tamanho da letra */
+	color: #1d2b24; /* cor do texto: quase preto */
+	background-color: #f3f5f2; /* fundo cinzento claro */
+}
+
+/* Links */
+a {
+	color: #17603c;
+}
+
+/* Título principal de cada página */
+h1 {
+	margin: 0 0 4px;
+	font-size: 30px;
+}
+
+/* Títulos das secções, como "Jogadores convocados" */
+h2 {
+	margin: 32px 0 12px; /* mais espaço em cima, para separar da secção anterior */
+	font-size: 21px;
+}
+
+
+/* ---------- Barra do topo ---------- */
+
+/* A barra verde com o nome do site e os links */
+.topo {
+	display: flex; /* põe os elementos lado a lado */
+	flex-wrap: wrap; /* se não couberem, passam para a linha de baixo */
+	align-items: center; /* alinha-os ao centro na vertical */
+	justify-content: space-between; /* nome à esquerda, links à direita */
+	gap: 8px 24px; /* 8px entre linhas, 24px entre colunas */
+	padding: 14px 24px;
+	background-color: #124a2f;
+}
+
+.topo a {
+	color: #ffffff;
+	text-decoration: none; /* tira o sublinhado dos links */
+}
+
+/* O sublinhado volta quando o rato está por cima */
+.topo a:hover {
+	text-decoration: underline;
+}
+
+/* O grupo de links do lado direito */
+.topo nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 20px;
+}
+
+/* O texto "Mundial 2026" do lado esquerdo */
+.marca {
+	font-size: 20px;
+	font-weight: bold;
+}
+
+
+/* ---------- Conteúdo ---------- */
+
+/* A zona central, onde fica tudo o que está por baixo da barra */
+.pagina {
+	max-width: 960px; /* nunca fica mais larga do que isto */
+	margin: 0 auto; /* auto à esquerda e à direita: fica centrada */
+	padding: 32px 20px;
+}
+
+/* A frase cinzenta por baixo do título */
+.descricao {
+	margin: 0 0 24px;
+	color: #55645b;
+}
+
+
+/* ---------- Tabelas ---------- */
+
+/* A caixa branca à volta de cada tabela */
+.tabela-caixa {
+	overflow-x: auto; /* se a tabela não couber, dá para deslizar para o lado */
+	background-color: #ffffff;
+	border: 1px solid #d5ddd6; /* grossura, tipo de linha e cor */
+	border-radius: 8px; /* cantos arredondados */
+}
+
+table {
+	width: 100%; /* ocupa a largura toda da caixa */
+	border-collapse: collapse; /* junta as bordas das células numa só linha */
+}
+
+/* Todas as células: th são os títulos, td são os dados */
+th,
+td {
+	padding: 11px 16px;
+	text-align: left;
+	border-bottom: 1px solid #e4e9e4; /* linha fina entre as filas */
+}
+
+/* Só os títulos */
+th {
+	font-size: 14px;
+	color: #124a2f;
+	background-color: #e3ede5;
+}
+
+/* A última fila não precisa de linha, porque já tem a borda da caixa */
+tbody tr:last-child td {
+	border-bottom: none;
+}
+
+/* Realça a fila onde está o rato */
+tbody tr:hover {
+	background-color: #f5f9f5;
+}
+
+/* Colunas com números: alinhadas à direita para se compararem melhor */
+.numero {
+	text-align: right;
+}
+
+/* Mensagem que aparece quando a tabela não tem dados */
+.vazio {
+	padding: 24px;
+	text-align: center;
+	color: #55645b;
+}
+
+
+/* ---------- Filtros (página das seleções) ---------- */
+
+/* O formulário: caixas de texto, botão e link "Limpar" lado a lado */
+.filtros {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end; /* alinha tudo por baixo, à altura das caixas */
+	gap: 12px;
+	margin-bottom: 20px;
+}
+
+/* Os nomes "Grupo" e "Nome" */
+.filtros label {
+	display: block; /* ocupa a linha toda, por isso a caixa fica por baixo */
+	font-size: 14px;
+}
+
+/* As caixas de texto */
+.filtros input {
+	padding: 9px 12px;
+	font: inherit; /* usa a mesma letra do resto da página */
+	border: 1px solid #a9b8ad;
+	border-radius: 6px;
+}
+
+/* O botão "Filtrar" */
+.filtros button {
+	padding: 9px 18px;
+	font: inherit;
+	color: #ffffff;
+	background-color: #17603c;
+	border: 1px solid #17603c;
+	border-radius: 6px;
+	cursor: pointer; /* o rato passa a ser uma mão */
+}
+
+/* O botão escurece quando o rato está por cima */
+.filtros button:hover {
+	background-color: #124a2f;
+}
+
+/* O link "Limpar": o espaço deixa-o alinhado com o botão */
+.filtros a {
+	padding: 9px 4px;
+}
+
+
+/* ---------- Portal de consulta ---------- */
+
+/* A grelha onde ficam os cartões */
+.opcoes {
+	display: grid; /* organiza os elementos em colunas */
+	/* cria as colunas que couberem, cada uma com pelo menos 240px,
+	   e divide o espaço que sobra por igual (1fr) */
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 16px;
+}
+
+/* Cada cartão: é um link, por isso dá para clicar em qualquer parte */
+.opcao {
+	padding: 20px;
+	color: inherit; /* usa a cor normal do texto, em vez do verde dos links */
+	text-decoration: none;
+	background-color: #ffffff;
+	border: 1px solid #d5ddd6;
+	border-radius: 8px;
+}
+
+/* A borda fica verde quando o rato está por cima */
+.opcao:hover {
+	border-color: #17603c;
+}
+
+/* O título de cada cartão */
+.opcao strong {
+	display: block; /* fica sozinho na linha, com o texto por baixo */
+	font-size: 18px;
+	color: #17603c;
+}
+
+
+/* ---------- Detalhes do jogo ---------- */
+
+/* O retângulo verde com as seleções e o resultado */
+.marcador {
+	margin: 16px 0 20px;
+	padding: 24px;
+	text-align: center;
+	color: #ffffff;
+	background-color: #17603c;
+	border-radius: 8px;
+}
+
+/* O nome das duas seleções */
+.marcador h1 {
+	font-size: 28px;
+}
+
+/* O resultado em grande, por exemplo 2-1 */
+.marcador .resultado {
+	margin: 0;
+	font-size: 40px;
+	font-weight: bold;
+}
+
+/* Tira o espaço que o browser põe à volta dos parágrafos */
+.marcador p {
+	margin: 0;
+}
+
+/* Os convocados: as duas seleções lado a lado,
+   ou uma por baixo da outra em ecrãs pequenos */
+.equipas {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	gap: 20px;
+}
+
+/* O nome da seleção por cima de cada tabela de convocados */
+.equipas h3 {
+	margin: 0 0 8px;
+}
+
+/* A coluna dos títulos ("Data e hora", "Fase", ...) na tabela do jogo */
+.dados th {
+	width: 180px;
+}

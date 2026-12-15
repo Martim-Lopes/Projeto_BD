@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Detalhes do jogo</title>
+	<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+	<header class="topo">
+		<a class="marca" href="/menu">Mundial 2026</a>
+		<nav>
+			<a href="/inicio">Jogadores</a>
+			<a href="/consulta">Consulta</a>
+			<a href="/consulta/selecoes">Seleções</a>
+			<a href="/jogos">Jogos</a>
+			<a href="/stadiumByCountry">Estádios</a>
+		</nav>
+	</header>
+
+	<main class="pagina">
+		<a href="/jogos">Voltar aos jogos</a>
+
+		{% if jogo %}
+		<div class="marcador">
+			<h1>{% for s in selecoes %}{{ s.NOME }}{% if not loop.last %} vs {% endif %}{% endfor %}</h1>
+			<p class="resultado">{{ jogo.RESULTADO or "Por disputar" }}</p>
+			{% if jogo.VENCEDORA %}
+			<p>Vencedora: {{ jogo.VENCEDORA }}</p>
+			{% elif jogo.RESULTADO %}
+			<p>Empate</p>
+			{% endif %}
+		</div>
+
+		<div class="tabela-caixa">
+			<table class="dados">
+				<tbody>
+					<tr>
+						<th>Número do jogo</th>
+						<td>{{ jogo.NUM_JOGO }}</td>
+					</tr>
+					<tr>
+						<th>Data e hora</th>
+						<td>{{ jogo.DATA }} às {{ jogo.HORA }}</td>
+					</tr>
+					<tr>
+						<th>Fase</th>
+						<td>{{ jogo.FASE }}</td>
+					</tr>
+					<tr>
+						<th>Estádio</th>
+						<td>{{ jogo.DENOMINACAO }}, {{ jogo.LOCALIDADE }}</td>
+					</tr>
+					<tr>
+						<th>Lotação</th>
+						<td>{{ jogo.LOTACAO }} lugares</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<h2>Jogadores convocados</h2>
+		<div class="equipas">
+			{% for s in selecoes %}
+			<section>
+				<h3>{{ s.NOME }}</h3>
+				<div class="tabela-caixa">
+					<table>
+						<thead>
+							<tr>
+								<th>Nome</th>
+								<th>Posição</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for c in convocados if c.SELECAO == s.NOME %}
+							<tr>
+								<td>{{ c.NOME }}</td>
+								<td>{{ c.POSICAO }}</td>
+							</tr>
+							{% else %}
+							<tr>
+								<td class="vazio" colspan="2">Sem jogadores convocados.</td>
+							</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</section>
+			{% endfor %}
+		</div>
+
+		<h2>Árbitros</h2>
+		<div class="tabela-caixa">
+			<table>
+				<thead>
+					<tr>
+						<th>Nome</th>
+						<th>Tipo</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for a in arbitros %}
+					<tr>
+						<td>{{ a.NOME }}</td>
+						<td>{{ a.TIPO }}</td>
+					</tr>
+					{% else %}
+					<tr>
+						<td class="vazio" colspan="2">Sem árbitros associados.</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+		{% else %}
+		<h1>Jogo não encontrado</h1>
+		{% endif %}
+	</main>
+</body>
+
+</html>
