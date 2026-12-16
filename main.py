@@ -209,12 +209,12 @@ def pagina_jogos(request: Request):
 
     return templates.TemplateResponse(
         request=request,
-        name="jogos.html",
+        name="consulta-jogos.html",
         context={"jogos": dados},
     )
 
 
-@app.get("/consulta/selecoes", response_class=HTMLResponse)
+@app.get("/selecoes", response_class=HTMLResponse)
 def consulta_selecoes(request: Request, grupo: str = "", nome: str = ""):
     conn = mysql.connector.connect(**DB_CONFIG)
     cursor = conn.cursor(dictionary=True)
@@ -232,7 +232,7 @@ def consulta_selecoes(request: Request, grupo: str = "", nome: str = ""):
 
     return templates.TemplateResponse(
         request=request,
-        name="selecoes.html",
+        name="consulta-selecoes.html",
         context={"selecoes": selecoes, "grupo": grupo, "nome": nome},
     )
 
