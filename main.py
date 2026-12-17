@@ -1,24 +1,25 @@
 import mysql.connector
-from fastapi import FastAPI, Form, Request
+from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
-from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
+
+import admin
+from bd import DB_CONFIG, templates
 
 app = FastAPI()
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-# Indica ao FastAPI onde estão os ficheiros HTML
-templates = Jinja2Templates(directory="templates")
+# Portal do Administrador: as páginas /admin/... estão no ficheiro admin.py
+app.include_router(admin.router)
 
-# Dados de acesso ao MySQL do XAMPP
-DB_CONFIG = {
-    "host": "localhost",
-    "port": 3306,
-    "user": "root",
-    "password": "",
-    "database": "bd2627",
-}
+
+# Mostra uma página com a explicação quando o MySQL está desligado
+@app.exception_handler(mysql.connector.Error)
+def erro_bd(request: Request, erro: mysql.connector.Error):
+    if erro.errno not in (2002, 2003):  # 2002 e 2003: não foi possível ligar
+        raise erro
+    return templates.TemplateResponse(request=request, name="erroBD.html", context={}, status_code=503)
 
 
 # ao abrir http://127.0.0.1:8000/ redireciona automaticamente para /inicio
@@ -64,63 +65,10 @@ def pagina_inicio(request: Request):
     )
 
 
-@app.post("/jogadores/add")
-def criar_jogador(
-    num_serie: int = Form(...),
-    nome: str = Form(...),
-    data_nascimento: str = Form(...),
-    nacionalidade: str = Form(...),
-    fk_comitiva_id: int = Form(...),
-    num_camisola: int = Form(...),
-    posicao: str = Form(...),
-    clube: str = Form(...),
-    internacionalizacoes: int = Form(...),
-    estado: str = Form(...),
-    golos_marcados: int = Form(...),
-    fk_selecao_id: int = Form(...),
-):
-    conn = mysql.connector.connect(**DB_CONFIG)
-    cursor = conn.cursor()
-
-    # Passo A: Inserir na tabela pai (ELEMENTO)
-    cursor.execute(
-        """INSERT INTO elemento (NUM_SERIE, NOME, DATA_NASCIMENTO, NACIONALIDADE, FK_COMITIVA_ID)
-           VALUES (%s, %s, %s, %s, %s)""",
-        (num_serie, nome, data_nascimento, nacionalidade, fk_comitiva_id),
-    )
-
-    # Passo B: Inserir na tabela filha (JOGADOR) com os nomes exatos das colunas
-    cursor.execute(
-        """INSERT INTO jogador (NUM_SERIE, NUM_CAMISOLA, POSICAO, CLUBE, INTERNACIONALIZACOES, ESTADO, GOLOS_MARCADOS, FK_SELECAO_ID)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
-        (num_serie, num_camisola, posicao, clube, internacionalizacoes, estado, golos_marcados, fk_selecao_id),
-    )
-
-    conn.commit()
-    cursor.close()
-    conn.close()
-    return RedirectResponse(url="/inicio", status_code=303)
-
-
-@app.get("/addJogador", response_class=HTMLResponse)
-def pagina_add_jogador(request: Request):
-    conn = mysql.connector.connect(**DB_CONFIG)
-    cursor = conn.cursor(dictionary=True)
-
-    # Carrega as comitivas e seleções reais da BD para os menus <select>
-    cursor.execute("SELECT COMITIVA_ID, SIGLA, FEDERACAO FROM comitiva ORDER BY SIGLA ASC")
-    comitivas = cursor.fetchall()
-
-    cursor.execute("SELECT SELECAO_ID, NOME FROM selecao ORDER BY NOME ASC")
-    selecoes = cursor.fetchall()
-
-    cursor.close()
-    conn.close()
-    return templates.TemplateResponse(
-        request=request,
-        name="addJogador.html",
-        context={"comitivas": comitivas, "selecoes": selecoes},
-    )
+# Endereço antigo do formulário, que agora está no portal do administrador
+@app.get("/addJogador")
+def pagina_add_jogador():
+    return RedirectResponse(url="/admin/jogadores", status_code=303)
 
 
 @app.get("/jogadores/search", response_class=HTMLResponse)
@@ -291,76 +239,6 @@ def detalhes_jogo(request: Request, num_jogo: int):
         name="detalhesJogo.html",
         context={"jogo": jogo, "selecoes": selecoes, "convocados": convocados, "arbitros": arbitros},
     )
-
-
-@app.get("/admin", response_class=HTMLResponse)
-def portal_admin(request: Request):
-    return templates.TemplateResponse(request=request, name="admin.html", context={})
-
-
-# Mostra o formulário e a lista de estádios
-@app.get("/admin/estadios", response_class=HTMLResponse)
-def admin_estadios(request: Request, erro: str = ""):
-    conn = mysql.connector.connect(**DB_CONFIG)
-    cursor = conn.cursor(dictionary=True)
-
-    cursor.execute("""
-        SELECT e.ESTADIO_ID, e.DENOMINACAO, e.LOCALIDADE, e.LOTACAO, p.NOME_PAIS
-        FROM estadio e
-        JOIN pais p ON e.FK_PAIS_ID = p.PAIS_ID
-        ORDER BY e.DENOMINACAO
-    """)
-    estadios = cursor.fetchall()
-
-    cursor.execute("SELECT PAIS_ID, NOME_PAIS FROM pais ORDER BY NOME_PAIS")
-    paises = cursor.fetchall()
-
-    cursor.close()
-    conn.close()
-
-    return templates.TemplateResponse(
-        request=request,
-        name="adminEstadios.html",
-        context={"estadios": estadios, "paises": paises, "erro": erro},
-    )
-
-
-# Grava um estádio novo
-@app.post("/admin/estadios/add")
-def criar_estadio(
-    denominacao: str = Form(...),
-    localidade: str = Form(...),
-    lotacao: int = Form(...),
-    fk_pais_id: int = Form(...),
-):
-    conn = mysql.connector.connect(**DB_CONFIG)
-    cursor = conn.cursor()
-    cursor.execute(
-        """INSERT INTO estadio (DENOMINACAO, LOCALIDADE, LOTACAO, FK_PAIS_ID)
-           VALUES (%s, %s, %s, %s)""",
-        (denominacao, localidade, lotacao, fk_pais_id),
-    )
-    conn.commit()
-    cursor.close()
-    conn.close()
-    return RedirectResponse(url="/admin/estadios", status_code=303)
-
-
-# Apaga um estádio, se não tiver jogos
-@app.post("/admin/estadios/{estadio_id}/delete")
-def apagar_estadio(estadio_id: int):
-    conn = mysql.connector.connect(**DB_CONFIG)
-    cursor = conn.cursor()
-    url = "/admin/estadios"
-    try:
-        cursor.execute("DELETE FROM estadio WHERE ESTADIO_ID = %s", (estadio_id,))
-        conn.commit()
-    except mysql.connector.IntegrityError:
-        url = "/admin/estadios?erro=1"
-    finally:
-        cursor.close()
-        conn.close()
-    return RedirectResponse(url=url, status_code=303)
 
 
 # Arranca o site ao carregar no botão de correr

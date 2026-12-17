@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Administração — Jogos</title>
+	<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+	{% include "adminTopo.html" %}
+
+	<main class="pagina">
+		<h1>Gerir jogos</h1>
+		<p class="descricao">Registe um jogo ou apague um que ainda não tenha resultado.</p>
+
+		{% include "adminMensagens.html" %}
+
+		<h2>Registar jogo</h2>
+		<form class="filtros" action="/admin/jogos/add" method="post">
+			<div>
+				<label for="num_jogo">Número do jogo</label>
+				<input type="number" id="num_jogo" name="num_jogo" min="1" value="{{ proximo }}" required>
+			</div>
+			<div>
+				<label for="data">Data</label>
+				<input type="date" id="data" name="data" required>
+			</div>
+			<div>
+				<label for="hora">Hora</label>
+				<input type="time" id="hora" name="hora" required>
+			</div>
+			<div>
+				<label for="fase">Fase</label>
+				<select id="fase" name="fase" required>
+					{% for x in fases %}
+					<option value="{{ x }}">{{ x }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<div>
+				<label for="fk_estadio_id">Estádio</label>
+				<select id="fk_estadio_id" name="fk_estadio_id" required>
+					<option value="">-- Escolha --</option>
+					{% for x in estadios %}
+					<option value="{{ x.ESTADIO_ID }}">{{ x.DENOMINACAO }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<div>
+				<label for="selecao_1">Primeira seleção</label>
+				<select id="selecao_1" name="selecao_1" required>
+					<option value="">-- Escolha --</option>
+					{% for x in selecoes %}
+					<option value="{{ x.SELECAO_ID }}">{{ x.NOME }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<div>
+				<label for="selecao_2">Segunda seleção</label>
+				<select id="selecao_2" name="selecao_2" required>
+					<option value="">-- Escolha --</option>
+					{% for x in selecoes %}
+					<option value="{{ x.SELECAO_ID }}">{{ x.NOME }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<button type="submit">Registar</button>
+		</form>
+
+		<h2>Jogos registados</h2>
+		<div class="tabela-caixa">
+			<table>
+				<thead>
+					<tr>
+						<th class="numero">N.º</th>
+						<th>Data</th>
+						<th>Hora</th>
+						<th>Fase</th>
+						<th>Seleções</th>
+						<th>Estádio</th>
+						<th>Resultado</th>
+						<th>Ações</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for j in jogos %}
+					<tr>
+						<td class="numero">{{ j.NUM_JOGO }}</td>
+						<td>{{ j.DATA }}</td>
+						<td>{{ j.HORA }}</td>
+						<td>{{ j.FASE }}</td>
+						<td>{{ j.CONFRONTO }}</td>
+						<td>{{ j.DENOMINACAO }}</td>
+						<td>{{ j.RESULTADO or "Por disputar" }}</td>
+						<td>
+							{% if not j.RESULTADO %}
+							<form action="/admin/jogos/{{ j.NUM_JOGO }}/delete" method="post"
+								onsubmit="return confirm('Apagar este jogo e as suas convocatórias?')">
+								<button class="apagar" type="submit">Apagar</button>
+							</form>
+							{% endif %}
+						</td>
+					</tr>
+					{% else %}
+					<tr>
+						<td class="vazio" colspan="8">Nenhum jogo registado.</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</main>
+</body>
+
+</html>

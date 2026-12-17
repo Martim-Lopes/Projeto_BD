@@ -4,77 +4,139 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Adicionar Jogador</title>
+	<title>Administração — Jogadores</title>
+	<link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
-	<button><a href="/inicio">Voltar ao Início</a></button>
+	{% include "adminTopo.html" %}
 
-	<h1 align="center" style="color: #ff0000;">Adicionar Jogador</h1>
-	<div align="center" style="color: #0032e6;">
-	<form action="/jogadores/add" method="post">
-		<h3>1. Dados Gerais (Tabela Elemento)</h3>
-		<label for="num_serie">Número de Série (PK):</label>
-		<input type="number" id="num_serie" name="num_serie" required><br><br>
+	<main class="pagina">
+		<h1>Gerir jogadores</h1>
+		<p class="descricao">Adicione um jogador a uma seleção ou remova um existente.</p>
 
-		<label for="nome">Nome Completo:</label>
-		<input type="text" id="nome" name="nome" required><br><br>
+		{% include "adminMensagens.html" %}
 
-		<label for="data_nascimento">Data de Nascimento:</label>
-		<input type="date" id="data_nascimento" name="data_nascimento" required><br><br>
+		<h2>Adicionar jogador</h2>
+		<form class="filtros" action="/admin/jogadores/add" method="post">
+			<!-- Dados da tabela elemento -->
+			<div>
+				<label for="num_serie">Número de série</label>
+				<input type="number" id="num_serie" name="num_serie" min="1" required>
+			</div>
+			<div>
+				<label for="nome">Nome completo</label>
+				<input type="text" id="nome" name="nome" maxlength="255" required>
+			</div>
+			<div>
+				<label for="data_nascimento">Data de nascimento</label>
+				<input type="date" id="data_nascimento" name="data_nascimento" max="{{ hoje }}" required>
+			</div>
+			<div>
+				<label for="nacionalidade">Nacionalidade</label>
+				<input type="text" id="nacionalidade" name="nacionalidade" maxlength="255" required>
+			</div>
 
-		<label for="nacionalidade">Nacionalidade:</label>
-		<input type="text" id="nacionalidade" name="nacionalidade" required><br><br>
+			<!-- Dados da tabela jogador -->
+			<div>
+				<label for="fk_selecao_id">Seleção</label>
+				<select id="fk_selecao_id" name="fk_selecao_id" required>
+					<option value="">-- Escolha --</option>
+					{% for x in selecoes %}
+					<option value="{{ x.SELECAO_ID }}">{{ x.NOME }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<div>
+				<label for="num_camisola">Camisola</label>
+				<input type="number" id="num_camisola" name="num_camisola" min="1" max="99" required>
+			</div>
+			<div>
+				<label for="posicao">Posição</label>
+				<select id="posicao" name="posicao" required>
+					<option value="">-- Escolha --</option>
+					{% for x in posicoes %}
+					<option value="{{ x }}">{{ x }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<div>
+				<label for="clube">Clube</label>
+				<input type="text" id="clube" name="clube" maxlength="255" required>
+			</div>
+			<div>
+				<label for="internacionalizacoes">Internacionalizações</label>
+				<input type="number" id="internacionalizacoes" name="internacionalizacoes" value="0" min="0" required>
+			</div>
+			<div>
+				<label for="golos_marcados">Golos marcados</label>
+				<input type="number" id="golos_marcados" name="golos_marcados" value="0" min="0" required>
+			</div>
+			<div>
+				<label for="estado">Estado</label>
+				<select id="estado" name="estado" required>
+					{% for x in estados %}
+					<option value="{{ x }}">{{ x }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<button type="submit">Adicionar</button>
+		</form>
 
-		<label for="fk_comitiva_id">Comitiva:</label>
-		<select id="fk_comitiva_id" name="fk_comitiva_id" required>
-			<option value="">-- Escolha a Comitiva --</option>
-			{% for c in comitivas %}
-			<option value="{{ c.COMITIVA_ID }}">{{ c.SIGLA }} - {{ c.FEDERACAO }}</option>
-			{% endfor %}
-		</select><br><br>
+		<h2>Jogadores registados</h2>
+		<form class="filtros" action="/admin/jogadores" method="get">
+			<div>
+				<label for="selecao">Seleção</label>
+				<select id="selecao" name="selecao">
+					<option value="0">Todas</option>
+					{% for s in selecoes %}
+					<option value="{{ s.SELECAO_ID }}" {% if s.SELECAO_ID == selecao %}selected{% endif %}>{{ s.NOME }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<button type="submit">Filtrar</button>
+		</form>
 
-		<h3>2. Dados Desportivos (Tabela Jogador)</h3>
-		<label for="fk_selecao_id">Seleção:</label>
-		<select id="fk_selecao_id" name="fk_selecao_id" required>
-			<option value="">-- Escolha a Seleção --</option>
-			{% for s in selecoes %}
-			<option value="{{ s.SELECAO_ID }}">{{ s.NOME }}</option>
-			{% endfor %}
-		</select><br><br>
-
-		<label for="num_camisola">Número da Camisola:</label>
-		<input type="number" id="num_camisola" name="num_camisola" min="1" max="99" required><br><br>
-
-		<label for="posicao">Posição:</label>
-		<select id="posicao" name="posicao" required>
-			<option value="Guarda-redes">Guarda-redes</option>
-			<option value="Defesa">Defesa</option>
-			<option value="Médio">Médio</option>
-			<option value="Avançado">Avançado</option>
-		</select><br><br>
-
-		<label for="clube">Clube:</label>
-		<input type="text" id="clube" name="clube" required><br><br>
-
-		<label for="internacionalizacoes">Internacionalizações:</label>
-		<input type="number" id="internacionalizacoes" name="internacionalizacoes" value="0" min="0" required><br><br>
-
-		<label for="estado">Estado:</label>
-		<select id="estado" name="estado" required>
-			<option value="Convocado">Convocado</option>
-			<option value="Lesionado">Lesionado</option>
-			<option value="Castigado">Castigado</option>
-			<option value="Dispensado">Dispensado</option>
-		</select><br><br>
-
-		<label for="golos_marcados">Golos Marcados:</label>
-		<input type="number" id="golos_marcados" name="golos_marcados" value="0" min="0" required><br><br>
-
-		<button type="submit">Adicionar Jogador</button>
-		<button type="reset">Apagar</button>
-	</form>
-	</div>
+		<div class="tabela-caixa">
+			<table>
+				<thead>
+					<tr>
+						<th class="numero">N.º série</th>
+						<th>Nome</th>
+						<th>Seleção</th>
+						<th class="numero">Camisola</th>
+						<th>Posição</th>
+						<th>Clube</th>
+						<th>Estado</th>
+						<th>Ações</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for j in jogadores %}
+					<tr>
+						<td class="numero">{{ j.NUM_SERIE }}</td>
+						<td>{{ j.NOME }}</td>
+						<td>{{ j.SELECAO }}</td>
+						<td class="numero">{{ j.NUM_CAMISOLA }}</td>
+						<td>{{ j.POSICAO }}</td>
+						<td>{{ j.CLUBE }}</td>
+						<td>{{ j.ESTADO }}</td>
+						<td>
+							<form action="/admin/jogadores/{{ j.NUM_SERIE }}/delete" method="post"
+								onsubmit="return confirm('Apagar este jogador?')">
+								<button class="apagar" type="submit">Apagar</button>
+							</form>
+						</td>
+					</tr>
+					{% else %}
+					<tr>
+						<td class="vazio" colspan="8">Nenhum jogador registado.</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</main>
 </body>
 
 </html>
