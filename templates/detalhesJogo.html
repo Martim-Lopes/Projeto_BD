@@ -21,8 +21,9 @@
 	</header>
 
 	<main class="pagina">
-		<a href="/jogos">Voltar aos jogos</a>
-
+		<div>
+		<a href="/jogos" class="btn">Voltar aos jogos</a>
+		<div>
 		{% if jogo %}
 		<div class="marcador">
 			<h1>{% for s in selecoes %}{{ s.NOME }}{% if not loop.last %} vs {% endif %}{% endfor %}</h1>

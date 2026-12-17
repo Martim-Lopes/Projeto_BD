@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Consulta do Mundial</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header class="topo">
+        <a class="marca" href="/inicio">Mundial 2026</a>
+        <nav>
+            <a href="/consulta/selecoes">Seleções</a>
+            <a href="/jogos">Jogos</a>
+            <a href="/stadiumByCountry">Estádios</a>
+        </nav>
+    </header>
+
+    <main class="pagina">
+        <h1>Jogos</h1>
+        <p class="descricao">Calendário, estádios e resultados dos encontros do Mundial 2026.</p>
+
+        <div class="tabela-caixa">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Hora</th>
+                        <th>Fase</th>
+                        <th>Estádio</th>
+                        <th>Localização</th>
+                        <th>Seleções</th>
+                        <th>Resultado</th>
+                        <th class="acoes">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for jogo in jogos %}
+                    <tr>
+                        <td>{{ jogo.DATA }}</td>
+                        <td>{{ jogo.HORA }}</td>
+                        <td>{{ jogo.FASE }}</td>
+                        <td>{{ jogo.ESTADIO }}</td>
+                        <td>{{ jogo.LOCALIDADE }}</td>
+                        <td>{{ jogo.CONFRONTO or 'Por definir' }}</td>
+                        <td>{{ jogo.RESULTADO or '—' }}</td>
+                        <td class="acoes">
+                            <a href="/jogos/{{ jogo.NUM_JOGO }}" class="btn">Detalhes</a>
+                         </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td class="vazio" colspan="8">Nenhum jogo encontrado.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>
