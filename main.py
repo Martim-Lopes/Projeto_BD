@@ -368,3 +368,11 @@ if __name__ == "__main__":
     import uvicorn
 
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
+
+
+@app.get("/teste", response_class=HTMLResponse)
+def pagina_teste(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="teste.html"
+    )

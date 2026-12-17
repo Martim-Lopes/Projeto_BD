@@ -1,0 +1,136 @@
+*{
+    box-sizing: border-box;
+}
+
+:root {
+
+    /* paleta de cores gerada */
+
+    --fundo: #F4F2EC;
+    --superfice-principal: #FFFFFF;
+    --superficie-secundaria: #ECE8DE;
+
+    --texto: #141413;
+    --texto-secundario: #5C584F;
+    --borda: #D5CFC2;
+    --borda-forte: #141413;
+
+    /* dourados */
+    --ouro: #C89211;
+    --ouro-escuro: #A3750B;
+    --ouro-claro: #F1DEC0;
+
+    --erro: #B42318;
+    --sucesso: #1E6B45;
+
+    /* Tipografia modular */
+    --fonte-display: "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
+    --fonte-texto: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+    --fonte-mono: "IBM Plex Mono", Courier, monospace;
+}
+
+
+body{
+    background-color: var(--fundo);
+    font-family: var(--fonte-texto);
+}
+
+
+.topo{
+    display: flex;
+    padding: 24px 32px;
+    gap: 6px 24px;
+    background-color: var(--texto);
+    border-top: 6px solid var(--ouro);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: bold;
+    border-radius: 24px;
+
+}
+
+/*parte que diz mundial 2026*/
+.marca{
+    font-family: var(--fonte-display);
+    color: var(--superfice-principal);
+    text-decoration: none;
+    font-size: 24px;
+
+}
+
+.topo nav{
+    display: flex;
+    gap: 6px 24px;
+    flex-wrap: wrap;
+}
+
+.topo nav a{
+    text-decoration: none;
+    font-family: var(--fonte-display);
+    font-size: 20px;
+    color: var(--superfice-principal);
+}
+
+.topo nav a:hover{
+    transform: scale(1.05);
+    color: var(--ouro);
+}
+
+.topo nav a.ativo {
+    color: var(--ouro);
+}
+
+.pagina{
+    padding: 12px 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+h1{
+    font-family: var(--fonte-display);
+    color: var(--texto);
+    font-size: 64px;
+    margin-bottom: 4px;
+    margin-top: 12px;
+}
+
+.descricao{
+    color: var(--texto-secundario);
+    font-size: 20px;
+    margin-top: 0px;
+}
+
+.opcoes{
+    gap: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.opcao{
+    color: var(--texto-secundario);
+    background-color: var(--superfice-principal);
+    padding: 30px;
+    flex: 1;
+    min-width: 250px;
+    text-decoration: none;
+    border-radius: 24px;
+    border: 2px solid transparent;
+    transition: border-color 0.2s, transform 0.2s;
+    font-size: 20px;
+}
+
+/* O título de cada cartão */
+.opcao strong {
+	display: block; /* fica sozinho na linha, com o texto por baixo */
+	font-size: 24px;
+	color: var(--texto);
+    margin-bottom: 12px;
+}
+
+.opcao:hover{
+    border: 2px solid var(--ouro);
+    transform: scale(1.05);
+}
+
