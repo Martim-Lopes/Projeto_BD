@@ -9,25 +9,16 @@
 </head>
 
 <body>
-	<header class="topo">
-		<a class="marca" href="/inicio">Mundial 2026</a>
-		<nav>
-			<a href="/admin">Administração</a>
-			<a href="/admin/estadios">Estádios</a>
-			<a href="/admin/jogos">Jogos</a>
-			<a href="/admin/resultado">Resultados</a>
-			<a href="/consulta">Consulta</a>
-		</nav>
-	</header>
+	{% include "adminTopo.html" %}
 
 	<main class="pagina">
 		<h1>Portal de Administração</h1>
 		<p class="descricao">Escolha o que quer gerir.</p>
 
 		<div class="opcoes">
-			<a class="opcao" href="/addJogador">
+			<a class="opcao" href="/admin/jogadores">
 				<strong>Jogadores</strong>
-				Adicionar um novo jogador a uma seleção.
+				Adicionar e remover jogadores das seleções.
 			</a>
 			<a class="opcao" href="/admin/estadios">
 				<strong>Estádios</strong>

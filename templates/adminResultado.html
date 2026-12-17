@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Administração — Resultados</title>
+	<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+	{% include "adminTopo.html" %}
+
+	<main class="pagina">
+		<h1>Registar resultado</h1>
+		<p class="descricao">Só aparecem jogos já realizados e ainda sem resultado.</p>
+
+		{% include "adminMensagens.html" %}
+
+		{% if escolhido %}
+		<h2>Jogo {{ escolhido.NUM_JOGO }}: {{ escolhido.CONFRONTO }}</h2>
+		<form class="filtros" action="/admin/resultado/{{ escolhido.NUM_JOGO }}" method="post">
+			{% for e in equipas %}
+			<div>
+				<label for="golos_{{ loop.index }}">Golos — {{ e.NOME }}</label>
+				<input type="number" id="golos_{{ loop.index }}" name="golos_{{ loop.index }}" min="0" max="99" required>
+			</div>
+			{% endfor %}
+			<div>
+				<label for="vencedora">Seleção vencedora</label>
+				<select id="vencedora" name="vencedora" required>
+					<option value="">-- Escolha --</option>
+					<option value="0">Empate (sem vencedora)</option>
+					{% for e in equipas %}
+					<option value="{{ e.SELECAO_ID }}">{{ e.NOME }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<button type="submit">Guardar resultado</button>
+			<a href="/admin/resultado">Cancelar</a>
+		</form>
+		{% endif %}
+
+		<h2>Jogos à espera de resultado</h2>
+		<div class="tabela-caixa">
+			<table>
+				<thead>
+					<tr>
+						<th class="numero">N.º</th>
+						<th>Data</th>
+						<th>Hora</th>
+						<th>Fase</th>
+						<th>Seleções</th>
+						<th>Ações</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for j in jogos %}
+					<tr>
+						<td class="numero">{{ j.NUM_JOGO }}</td>
+						<td>{{ j.DATA }}</td>
+						<td>{{ j.HORA }}</td>
+						<td>{{ j.FASE }}</td>
+						<td>{{ j.CONFRONTO }}</td>
+						<td><a href="/admin/resultado?jogo={{ j.NUM_JOGO }}">Registar resultado</a></td>
+					</tr>
+					{% else %}
+					<tr>
+						<td class="vazio" colspan="6">Não há jogos à espera de resultado.</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</main>
+</body>
+
+</html>
