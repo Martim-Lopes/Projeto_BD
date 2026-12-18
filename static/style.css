@@ -1,9 +1,10 @@
+/*importa as fontes de letra para o site todo*/
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600;700&display=swap');
+
+
 *{
     box-sizing: border-box;
 }
-
-/*importa as fontes de letra para o site todo*/
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600;700&display=swap');
 
 :root {
 
@@ -79,10 +80,6 @@ body{
     color: var(--ouro);
 }
 
-.topo nav a.ativo {
-    color: var(--ouro);
-}
-
 .pagina{
     padding: 12px 24px;
     max-width: 1200px;
@@ -155,7 +152,7 @@ table{
 .tabela-caixa{
     border-radius: 24px;
     overflow-x: auto;
-    box-shadow: 0 8px 12px rgba(18, 74, 47, 0.12);
+    border: 1px solid var(--borda-forte);
     background-color: var(--superfice-principal);
     color: var(--texto);
 }
@@ -163,7 +160,6 @@ table{
 th,
 td {
 	padding: 11px 20px;
-	text-align: center;
 	border-bottom: 1px solid var(--borda); /* linha fina entre as filas */
 }
 
@@ -192,7 +188,7 @@ tbody tr:hover {
 .vazio {
 	padding: 24px;
 	text-align: center;
-	color: var(--erro);
+	color: var(--texto-secundario);
 }
 
 .acoes{
@@ -202,7 +198,7 @@ tbody tr:hover {
 
 .btn{
     background-color: var(--ouro);
-    color: var(--superfice-principal);
+    color: var(--texto);
     padding: 6px 12px;
     border-radius: 999px;
     text-decoration: none;
@@ -218,7 +214,7 @@ tbody tr:hover {
 }
 
 .btn:active{
-    background-color: var(--sucesso);
+    background-color: var(--ouro-escuro);
     transform: scale(0.95);
 }
 
@@ -278,7 +274,7 @@ tbody tr:hover {
 }
 
 option {
-	background-color: var(--superfice-principal);
+	background-color: var(--texto);
 	color: var(--texto);
 }
 
@@ -348,7 +344,7 @@ option {
 	font-size: 16px;
     line-height: 1;
 	padding: 10px 16px;
-	color: var(--superfice-principal);
+	color: var(--texto);
 	background-color: var(--ouro);
 	border: 1px solid var(--borda);
 	border-radius: 999px;
@@ -364,6 +360,63 @@ option {
     background-color: var(--erro);
 	transform: scale(1.05);
 }
+
+/*dados dos jogos*/
+.marcador {
+	margin: 16px 0 20px;
+	padding: 24px; 
+	text-align: center;
+	color: var(--texto);
+	background-color: var(--superfice-principal);
+	border-radius: 32px;
+    border: 3px solid var(--ouro);
+}
+
+
+/* O resultado em grande, por exemplo 2-1 */
+.marcador .resultado {
+	margin: 0;
+	font-size: 42px;
+	font-weight: bold;
+    color: var(--ouro);
+}
+
+/*tira o espaco que e metido por padrao*/
+.marcador p {
+	margin: 0;
+}
+
+/* diminuir a coluna com os dados do jogo */
+.dados th {
+	width: 180px;
+}
+
+/* ficar as duas tableas lado a lado*/
+.equipas {
+	display: grid;
+    /*acho que esta linha possa ser um bocado avancada demais mas pronto*/
+	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	gap: 20px;
+}
+
+/*mensagens*/
+.mensagem {
+	padding: 12px 16px;
+	border: 1px solid;
+	border-radius: 6px;
+}
+
+.mensagem.ok {
+	color: var(--sucesso);
+	background-color: var(--superfice-principal);
+}
+
+.mensagem.erro {
+	color: var(--erro);
+	background-color: var(--superfice-principal);
+}
+
+
 
 
 
