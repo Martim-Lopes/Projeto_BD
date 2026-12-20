@@ -18,6 +18,7 @@ ESTADOS = ["Convocado", "Dispensado", "Lesionado", "Castigado"]
 
 # Códigos de erro do MySQL
 CHAVE_REPETIDA = 1062
+CHAVE_ESTRANGEIRA = 1452
 REGISTO_EM_USO = 1451
 ERRO_DE_TRIGGER = 1644
 
@@ -174,11 +175,23 @@ def criar_estadio(
     lotacao: int = Form(..., ge=1),
     fk_pais_id: int = Form(...),
 ):
-    with ligar() as cursor:
-        cursor.execute("""
-            INSERT INTO estadio (DENOMINACAO, LOCALIDADE, LOTACAO, FK_PAIS_ID)
-            VALUES (%s, %s, %s, %s)
-        """, (denominacao, localidade, lotacao, fk_pais_id))
+    try:
+        with ligar() as cursor:
+            cursor.execute("SELECT 1 FROM pais WHERE PAIS_ID = %s", (fk_pais_id,))
+            if not cursor.fetchone():
+                raise ValueError("O país selecionado não existe.")
+
+            cursor.execute("""
+                INSERT INTO estadio (DENOMINACAO, LOCALIDADE, LOTACAO, FK_PAIS_ID)
+                VALUES (%s, %s, %s, %s)
+            """, (denominacao, localidade, lotacao, fk_pais_id))
+    except ValueError as e:
+        return voltar("/estadios", erro=e)
+    except mysql.connector.IntegrityError as e:
+        if e.errno != CHAVE_ESTRANGEIRA:
+            raise
+        return voltar("/estadios", erro="O país selecionado não existe.")
+
     return voltar("/estadios", ok=f"{denominacao} foi adicionado.")
 
 
@@ -243,6 +256,20 @@ def criar_jogo(
 
     try:
         with ligar() as cursor:
+            cursor.execute("SELECT 1 FROM estadio WHERE ESTADIO_ID = %s", (fk_estadio_id,))
+            if not cursor.fetchone():
+                raise ValueError("O estádio selecionado não existe.")
+
+            cursor.execute("""
+                SELECT SELECAO_ID FROM selecao
+                WHERE SELECAO_ID IN (%s, %s)
+            """, (selecao_1, selecao_2))
+            selecoes_existentes = {x["SELECAO_ID"] for x in cursor.fetchall()}
+            if selecao_1 not in selecoes_existentes:
+                raise ValueError("A primeira seleção selecionada não existe.")
+            if selecao_2 not in selecoes_existentes:
+                raise ValueError("A segunda seleção selecionada não existe.")
+
             cursor.execute("""
                 INSERT INTO jogo (NUM_JOGO, DATA, HORA, FASE, FK_ESTADIO_ID)
                 VALUES (%s, %s, %s, %s, %s)
@@ -253,10 +280,14 @@ def criar_jogo(
                     INSERT INTO jogo_selecao_disputa (FK_JOGO_NUM_JOGO, FK_SELECAO_ID)
                     VALUES (%s, %s)
                 """, (num_jogo, selecao_id))
+    except ValueError as e:
+        return voltar("/jogos", erro=e)
     except mysql.connector.IntegrityError as e:
-        if e.errno != CHAVE_REPETIDA:
-            raise
-        return voltar("/jogos", erro=f"Já existe um jogo com o número {num_jogo}.")
+        if e.errno == CHAVE_REPETIDA:
+            return voltar("/jogos", erro=f"Já existe um jogo com o número {num_jogo}.")
+        if e.errno == CHAVE_ESTRANGEIRA:
+            return voltar("/jogos", erro="O estádio ou uma das seleções selecionadas não existe.")
+        raise
 
     return voltar("/jogos", ok=f"Jogo {num_jogo} registado.")
 

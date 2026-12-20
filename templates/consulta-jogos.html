@@ -10,9 +10,9 @@
     <header class="topo">
         <a class="marca" href="/inicio">Mundial 2026</a>
         <nav>
+            <a href="/consulta">Consulta</a>
             <a href="/consulta/selecoes">Seleções</a>
-            <a href="/jogos">Jogos</a>
-            <a href="/stadiumByCountry">Estádios</a>
+            <a href="/consulta/jogos">Jogos</a>
         </nav>
     </header>
 
@@ -23,7 +23,7 @@
         <form class="filtros" action="/consulta/jogos" method="get">
 			<div>
 				<label for="data">Data</label>
-				<input type="data" id="data" name="data" value="{{ data }}">
+				<input type="date" id="data" name="data" value="{{ data }}">
 			</div>
 			<div>
 				<label for="fase">Fase</label>

@@ -12,10 +12,9 @@
 	<header class="topo">
 		<a class="marca" href="/inicio">Mundial 2026</a>
 		<nav>
-			<a href="/inicio">Jogadores</a>
 			<a href="/consulta">Consulta</a>
 			<a href="/consulta/selecoes">Seleções</a>
-			<a href="/jogos">Jogos</a>
+			<a href="/consulta/jogos">Jogos</a>
 			<a href="/stadiumByCountry">Estádios</a>
 		</nav>
 	</header>
@@ -23,7 +22,7 @@
 	<main class="pagina">
 		<div>
 		<a href="/consulta/jogos" class="btn">Voltar aos jogos</a>
-		<div>
+		</div>
 		{% if jogo %}
 		<div class="marcador">
 			<h1>{% for s in selecoes %}{{ s.NOME }}{% if not loop.last %} vs {% endif %}{% endfor %}</h1>
