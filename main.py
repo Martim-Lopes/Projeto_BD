@@ -128,8 +128,8 @@ def pagina_stadiumByContry(request: Request):
         context={"stadiumByCountry": dados},
     )
 
-@app.get("/jogos", response_class=HTMLResponse)
-def pagina_jogos(request: Request):
+@app.get("/consulta/jogos", response_class=HTMLResponse)
+def consulta_jogos(request: Request, fase: str = "", data: str = "", selecao: str = ""):
     conn = mysql.connector.connect(**DB_CONFIG)
     cursor = conn.cursor(dictionary=True)
 
@@ -147,9 +147,17 @@ def pagina_jogos(request: Request):
         JOIN estadio e ON j.FK_ESTADIO_ID = e.ESTADIO_ID
         JOIN jogo_selecao_disputa jsd ON j.NUM_JOGO = jsd.FK_JOGO_NUM_JOGO
         JOIN selecao s ON jsd.FK_SELECAO_ID = s.SELECAO_ID
+        WHERE (%s = '' OR j.DATA = %s)
+            AND j.FASE LIKE %s
+            AND (%s = '' OR j.NUM_JOGO IN (
+                SELECT d.FK_JOGO_NUM_JOGO
+                FROM jogo_selecao_disputa d
+                JOIN selecao s2 ON d.FK_SELECAO_ID = s2.SELECAO_ID
+                WHERE s2.NOME LIKE %s    
+            ))
         GROUP BY j.NUM_JOGO, j.DATA, j.HORA, j.FASE, e.DENOMINACAO, e.LOCALIDADE, j.RESULTADO
         ORDER BY j.DATA ASC, j.HORA ASC
-    """)
+    """, (data, data, f"%{fase}%", selecao, f"%{selecao}%"))
     dados = cursor.fetchall()
 
     cursor.close()
@@ -158,11 +166,11 @@ def pagina_jogos(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="consulta-jogos.html",
-        context={"jogos": dados},
+        context={"jogos": dados, "fase": fase, "data": data, "selecao": selecao},
     )
 
 
-@app.get("/selecoes", response_class=HTMLResponse)
+@app.get("/consulta/selecoes", response_class=HTMLResponse)
 def consulta_selecoes(request: Request, grupo: str = "", nome: str = ""):
     conn = mysql.connector.connect(**DB_CONFIG)
     cursor = conn.cursor(dictionary=True)
@@ -240,6 +248,12 @@ def detalhes_jogo(request: Request, num_jogo: int):
         context={"jogo": jogo, "selecoes": selecoes, "convocados": convocados, "arbitros": arbitros},
     )
 
+@app.get("/teste", response_class=HTMLResponse)
+def pagina_teste(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="teste.html"
+    )
 
 # Arranca o site ao carregar no botão de correr
 if __name__ == "__main__":
@@ -248,9 +262,5 @@ if __name__ == "__main__":
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
 
 
-@app.get("/teste", response_class=HTMLResponse)
-def pagina_teste(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="teste.html"
-    )
+
+    

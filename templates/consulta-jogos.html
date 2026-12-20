@@ -4,11 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Portal de Consulta do Mundial</title>
-	<!--links para as fontes de letras, fica mais bonito-->
 	<link rel="stylesheet" href="/static/style.css">
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 	</head>
 <body>
     <header class="topo">
@@ -23,6 +19,23 @@
     <main class="pagina">
         <h1>Jogos</h1>
         <p class="descricao">Calendário, estádios e resultados dos encontros do Mundial 2026.</p>
+
+        <form class="filtros" action="/consulta/jogos" method="get">
+			<div>
+				<label for="data">Data</label>
+				<input type="data" id="data" name="data" value="{{ data }}">
+			</div>
+			<div>
+				<label for="fase">Fase</label>
+				<input type="text" id="fase" name="fase" value="{{ fase }}">
+			</div>
+            <div>
+				<label for="selecao">Selecão</label>
+				<input type="text" id="selecao" name="selecao" value="{{ selecao }}">
+			</div>
+			<button type="submit">Filtrar</button>
+			<a href="/consulta/jogos">Limpar</a>
+		</form>
 
         <div class="tabela-caixa">
             <table>

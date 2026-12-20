@@ -30,7 +30,6 @@
     /* Tipografia modular */
     --fonte-display: "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
     --fonte-texto: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
-    --fonte-mono: "IBM Plex Mono", Courier, monospace;
 }
 
 
@@ -244,7 +243,7 @@ tbody tr:hover {
 	padding: 10px 12px;
 	border: 1px solid var(--borda);
 	border-radius: 10px;
-	transition: border-color 0.2s, box-shadow 0.2s;
+	transition: border-color 0.2s;
 }
 
 .filtros select {
@@ -253,8 +252,6 @@ tbody tr:hover {
 	min-width: 160px;
 	padding-right: 38px; /* espaço para a seta não ficar por cima do texto */
 	cursor: pointer;
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235C584F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-	background-repeat: no-repeat;
 	background-position: right 12px center;
 	background-size: 16px;
 }
@@ -270,11 +267,10 @@ tbody tr:hover {
 .filtros select:focus {
 	outline: none;
 	border-color: var(--ouro);
-	box-shadow: 0 0 0 3px var(--ouro-claro);
 }
 
 option {
-	background-color: var(--texto);
+	background-color: var(--superfice-principal);
 	color: var(--texto);
 }
 
@@ -312,11 +308,6 @@ option {
 .filtros select,
 .filtros select::picker(select) {
 	appearance: base-select;
-}
-
-/* evita ficar com duas setas */
-.filtros select::picker-icon {
-	display: none;
 }
 
 .filtros select::picker(select) {
@@ -357,6 +348,7 @@ option {
 }
 
 .apagar:hover{
+    color: var(--superfice-principal);
     background-color: var(--erro);
 	transform: scale(1.05);
 }
