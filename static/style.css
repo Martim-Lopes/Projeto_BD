@@ -199,11 +199,14 @@ tbody tr:hover {
     background-color: var(--ouro);
     color: var(--texto);
     padding: 6px 12px;
+    border: none;
     border-radius: 999px;
     text-decoration: none;
     display: inline-block;
+    font-family: inherit;
     font-weight: bold;
     font-size: 15px;
+    cursor: pointer;
     transition: background-color 0.2s, transform 0.2s;
 }
 
@@ -226,6 +229,13 @@ tbody tr:hover {
 	align-items: flex-end; /* alinha tudo por baixo, à altura das caixas */
 	gap: 12px;
 	margin-bottom: 12px;
+}
+
+.form-linha {
+	margin-bottom: 0;
+	justify-content: center;
+	align-items: center;
+	flex-wrap: nowrap;
 }
 .filtros label {
     display: block;

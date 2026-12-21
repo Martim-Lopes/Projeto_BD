@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Equipa Técnica — Estado dos Jogadores</title>
+	<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+	<header class="topo">
+		<a class="marca" href="/inicio">Mundial 2026</a>
+		<nav>
+			<a href="/tecnico">Técnico</a>
+			<a href="/tecnico/convocar">Convocatórias</a>
+			<a href="/tecnico/estados">Estado dos jogadores</a>
+		</nav>
+	</header>
+
+	<main class="pagina">
+		<h1>Estado dos jogadores</h1>
+		<p class="descricao">Selecione uma seleção para consultar os jogadores e atualizar o estado atual.</p>
+
+		{% include "adminMensagens.html" %}
+
+		<form class="filtros" action="/tecnico/estados" method="get">
+			<div>
+				<label for="selecao">Seleção</label>
+				<select id="selecao" name="selecao" onchange="this.form.submit()">
+					<option value="0">-- Escolha uma seleção --</option>
+					{% for s in selecoes %}
+					<option value="{{ s.SELECAO_ID }}" {% if s.SELECAO_ID == selecao %}selected{% endif %}>
+						{{ s.NOME }}
+					</option>
+					{% endfor %}
+				</select>
+			</div>
+			<button type="submit">Ver jogadores</button>
+			{% if selecao != 0 %}
+			<a href="/tecnico/estados">Limpar</a>
+			{% endif %}
+		</form>
+
+		{% if selecao != 0 %}
+		<h2>Jogadores da seleção</h2>
+		<div class="tabela-caixa">
+			<table>
+				<thead>
+					<tr>
+						<th class="numero">Camisola</th>
+						<th>Nome</th>
+						<th>Posição</th>
+						<th>Clube</th>
+						<th class="acoes">Estado atual</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for j in jogadores %}
+					<tr>
+						<td class="numero">{{ j.NUM_CAMISOLA }}</td>
+						<td><strong>{{ j.NOME }}</strong></td>
+						<td>{{ j.POSICAO }}</td>
+						<td>{{ j.CLUBE }}</td>
+						<td class="acoes">
+							<form class="filtros form-linha" action="/tecnico/estados/{{ j.NUM_SERIE }}" method="post">
+								<input type="hidden" name="selecao" value="{{ selecao }}">
+								<select name="estado" required>
+									{% for e in estados %}
+									<option value="{{ e }}" {% if e == j.ESTADO %}selected{% endif %}>{{ e }}</option>
+									{% endfor %}
+								</select>
+								<button type="submit">Guardar</button>
+							</form>
+						</td>
+					</tr>
+					{% else %}
+					<tr>
+						<td class="vazio" colspan="5">Nenhum jogador registado nesta seleção.</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+		{% endif %}
+	</main>
+</body>
+
+</html>

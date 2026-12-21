@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Equipa Técnica — Convocatórias</title>
+	<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+	<header class="topo">
+		<a class="marca" href="/inicio">Mundial 2026</a>
+		<nav>
+			<a href="/tecnico">Técnico</a>
+			<a href="/tecnico/convocar">Convocatórias</a>
+			<a href="/tecnico/estados">Estado dos jogadores</a>
+		</nav>
+	</header>
+
+	<main class="pagina">
+		<h1>Gestão de convocatórias</h1>
+		<p class="descricao">Escolha um jogo e uma das seleções participantes para convocar ou retirar jogadores.</p>
+
+		{% include "adminMensagens.html" %}
+
+		<form class="filtros" action="/tecnico/convocar" method="get">
+			<div>
+				<label for="jogo">Jogo</label>
+				<select id="jogo" name="jogo" onchange="this.form.submit()">
+					<option value="0">-- Escolha um jogo --</option>
+					{% for j in jogos %}
+					<option value="{{ j.NUM_JOGO }}" {% if j.NUM_JOGO == jogo %}selected{% endif %}>
+						Jogo {{ j.NUM_JOGO }} — {{ j.CONFRONTO or "Por definir" }} ({{ j.DATA }}{% if j.RESULTADO %} · {{ j.RESULTADO }}{% endif %})
+					</option>
+					{% endfor %}
+				</select>
+			</div>
+
+			{% if jogo != 0 %}
+			<div>
+				<label for="selecao">Seleção</label>
+				<select id="selecao" name="selecao" onchange="this.form.submit()">
+					<option value="0">-- Escolha uma seleção --</option>
+					{% for s in selecoes %}
+					<option value="{{ s.SELECAO_ID }}" {% if s.SELECAO_ID == selecao %}selected{% endif %}>
+						{{ s.NOME }}
+					</option>
+					{% endfor %}
+				</select>
+			</div>
+			{% endif %}
+
+			<button type="submit">Selecionar</button>
+			{% if jogo != 0 %}
+			<a href="/tecnico/convocar">Limpar</a>
+			{% endif %}
+		</form>
+
+		{% if jogo != 0 and selecao != 0 %}
+		<h2>Jogadores convocados ({{ convocados|length }})</h2>
+		<div class="tabela-caixa">
+			<table>
+				<thead>
+					<tr>
+						<th class="numero">Camisola</th>
+						<th>Nome</th>
+						<th>Posição</th>
+						<th>Estado</th>
+						<th class="acoes">Ações</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for j in convocados %}
+					<tr>
+						<td class="numero">{{ j.NUM_CAMISOLA }}</td>
+						<td><strong>{{ j.NOME }}</strong></td>
+						<td>{{ j.POSICAO }}</td>
+						<td>{{ j.ESTADO }}</td>
+						<td class="acoes">
+							<form action="/tecnico/convocar/remove" method="post"
+								onsubmit="return confirm('Retirar este jogador da convocatória?')">
+								<input type="hidden" name="num_jogo" value="{{ jogo }}">
+								<input type="hidden" name="num_serie" value="{{ j.NUM_SERIE }}">
+								<input type="hidden" name="selecao" value="{{ selecao }}">
+								<button class="apagar" type="submit">Retirar</button>
+							</form>
+						</td>
+					</tr>
+					{% else %}
+					<tr>
+						<td class="vazio" colspan="5">Nenhum jogador convocado para este jogo.</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+
+		<h2>Jogadores disponíveis para convocar ({{ disponiveis|length }})</h2>
+		<div class="tabela-caixa">
+			<table>
+				<thead>
+					<tr>
+						<th class="numero">Camisola</th>
+						<th>Nome</th>
+						<th>Posição</th>
+						<th>Estado</th>
+						<th class="acoes">Ações</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for j in disponiveis %}
+					<tr>
+						<td class="numero">{{ j.NUM_CAMISOLA }}</td>
+						<td><strong>{{ j.NOME }}</strong></td>
+						<td>{{ j.POSICAO }}</td>
+						<td>{{ j.ESTADO }}</td>
+						<td class="acoes">
+							<form action="/tecnico/convocar/add" method="post">
+								<input type="hidden" name="num_jogo" value="{{ jogo }}">
+								<input type="hidden" name="num_serie" value="{{ j.NUM_SERIE }}">
+								<input type="hidden" name="selecao" value="{{ selecao }}">
+								<button class="btn" type="submit">Convocar</button>
+							</form>
+						</td>
+					</tr>
+					{% else %}
+					<tr>
+						<td class="vazio" colspan="5">Todos os jogadores desta seleção já estão convocados.</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+		{% endif %}
+	</main>
+</body>
+
+</html>
